@@ -99,6 +99,8 @@ A prompt remains in flight while managed descendants run, while their results tr
 
 A failure to append `turn/start` or `turn/end` rejects the prompt even when a preceding turn completed.
 
+A `session/prompt` request can fail while its input remains queued. That input may run on a later wake, including one triggered by another prompt.
+
 Session configuration offers provider-grouped model choices and reasoning effort from the live LLM catalog. The selected provider group and model appear first so clients with display limits retain the active route; the full catalog remains available. Model changes apply at the next model step; prepared steps and retries keep their captured selection. Every image prompt validates the currently selected model before storing attachments, so switching to a vision model needs no new connection. Switching to a text-only model makes subsequent image submissions fail explicitly. MCP declarations authorize their commands, environments, URLs, and headers; initial connection or discovery failure rolls back the unpublished Agent.
 
 ### Tool presentation and human decisions
