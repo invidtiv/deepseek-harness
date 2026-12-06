@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { createUserMessage, type ContextFormed, type MessageId, type ToolCallId, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionSeq, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { SessionSeq, type Session, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
 import { assistantUpdates, eventUpdates, toolCallUpdate, toolResultUpdate } from '../src/updates.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
@@ -65,7 +66,8 @@ describe('standard ACP update projection', () => {
 
   it('replays only user-authored messages, omits live prompt echoes and skips blocks without a wire projection', async () => {
     const ctx = new Context()
-    const session = Session.create(brandString<SessionId>('replay-test'))
+    await mountAgentLoopTestDependencies(ctx)
+    const session = await createLiveSession(ctx, { id: brandString<SessionId>('replay-test') })
     const authored = createUserMessage({ content: [{ type: 'text', text: '' }, { type: 'text', text: 'hi' }], source: { kind: 'user' } })
     const injected = createUserMessage({ content: [{ type: 'text', text: 'context' }], source: { kind: 'replay-test' } })
     const eventOf = (data: UserMessage): SessionEvent<'user/message'> => ({ type: 'user/message', surfaceOp: 'append', seq: SessionSeq(0), time: 0, data })

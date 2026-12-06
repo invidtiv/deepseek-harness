@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import type { SessionConfigOption } from '@agentclientprotocol/sdk'
 import { createUserMessage, MessageId, type ContextFormed } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { SessionId, SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session'
 import { configOptions, eventUpdates, mcpServers, promptContent, userUpdate } from '../src/v2.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
@@ -14,7 +15,6 @@ declare module '@deepseek-ai/dsh-llm' {
 
 // No attachment or token-meter services and no request context: projections take their plain paths.
 const ctx = new Context()
-const session = Session.create(SessionId('v2-projection'))
 
 describe('draft v2 projections', () => {
   it('admits text, images and resource links and rejects other prompt content', () => {
@@ -56,6 +56,9 @@ describe('draft v2 projections', () => {
   })
 
   it('projects thoughts with a derived id, skips empty user blocks and ignores non-conversation events', async () => {
+    const sessionCtx = new Context()
+    await mountAgentLoopTestDependencies(sessionCtx)
+    const session = await createLiveSession(sessionCtx, { id: SessionId('v2-projection') })
     const message = createUserMessage({ content: [{ type: 'text', text: '' }, { type: 'text', text: 'hi' }], source: { kind: 'user' } })
     expect(await userUpdate(ctx, message)).toEqual({ sessionUpdate: 'user_message', messageId: message.id, content: [{ type: 'text', text: 'hi' }] })
     const assistant: SessionEvent<'assistant/message'> = {

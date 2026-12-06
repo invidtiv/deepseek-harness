@@ -4,14 +4,14 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import type { SessionUpdate, ToolCall } from '@agentclientprotocol/sdk'
-import { mountAgentLoopTestDependencies, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createLiveSession, mountAgentLoopTestDependencies, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
 import LocalFs from '@deepseek-ai/dsh-fs-local'
 import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
 import { ShellExecutor, type ShellExecSpec, type ShellExecution } from '@deepseek-ai/dsh-shell'
 import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
 import * as Bash from '@deepseek-ai/dsh-tool-bash'
 import * as Fs from '@deepseek-ai/dsh-tool-fs'
-import { Session, SessionId, SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session'
+import { SessionId, SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session'
 import { AcpToolCursor } from '../src/tool-projection.ts'
 import { eventUpdates } from '../src/updates.ts'
 import { expect, it } from 'vitest'
@@ -50,7 +50,7 @@ it('retains registered presentation in the POSIX recorded protocol examples', as
         .sort((a, b) => Number(b.match(/v(\d+)/u)?.[1]) - Number(a.match(/v(\d+)/u)?.[1]))[0]
       if (generation === undefined) throw new Error(`No recorded session: ${directory}`)
       const records = (await readFile(join(root, generation), 'utf8')).replaceAll('{{cwd}}', '/snapshot').trim().split('\n')
-      const session = Session.create(SessionId(`presentation-${directory}`))
+      const session = await createLiveSession(ctx, { id: SessionId(`presentation-${directory}`) })
       const cursor = new AcpToolCursor()
       const calls = new Map<string, SessionUpdate>()
       const results = new Map<string, SessionUpdate>()
