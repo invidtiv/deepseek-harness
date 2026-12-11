@@ -15,8 +15,8 @@ import { makeBridgeHarness, type BridgeHarness } from './harness.ts'
 const choices: AskUserQuestionItem = { id: '__proto__', question: 'Select features', options: [{ label: 'Read', description: 'Read files' }, { label: 'Write' }], multiSelect: true }
 const approval: AskUserQuestionItem = {
   id: 'access', question: 'Allow access?', detail: 'Read the selected directory.',
-  options: [{ label: 'Allow' }, { label: 'Reject' }, { label: 'Always' }],
-  intent: { kind: 'approval', approve: 'Allow', reject: 'Reject', always: 'Always' },
+  options: [{ label: 'Allow' }, { label: 'Reject' }, { label: 'Always' }, { label: 'Never' }],
+  intent: { kind: 'approval', approve: 'Allow', reject: 'Reject', remember: { approve: 'Always', reject: 'Never' } },
 }
 
 it('uses positional keys and retains multi-select choices, descriptions, and custom answers', () => {
@@ -28,7 +28,7 @@ it('uses positional keys and retains multi-select choices, descriptions, and cus
 })
 
 it('requires one offered approval action and never offers custom access grants', () => {
-  expect(questionSchema([approval])).toMatchObject({ required: ['q0'], properties: { q0: { enum: ['Allow', 'Reject', 'Always'] } } })
+  expect(questionSchema([approval])).toMatchObject({ required: ['q0'], properties: { q0: { enum: ['Allow', 'Reject', 'Always', 'Never'] } } })
   expect(questionSchema([approval]).properties).not.toHaveProperty('q0_text')
   expect(questionAnswer([approval], { q0: 'Allow' })).toEqual({ answers: [{ id: 'access', selected: ['Allow'] }] })
   for (const content of [{}, { q0_text: 'Allow everything' }, { q0: 'Allow', q0_text: '' }, { q0: 'Unknown' }, { q0: ['Allow', 'Reject'] }]) {
