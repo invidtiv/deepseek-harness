@@ -159,8 +159,6 @@ v2 提示词在其轮次将消息提交到对话后返回规范 Harness 用户 `
 - **诚实的能力与配置状态。** `initialize` 只公布已挂载支持，拓扑变化会发布完整配置选项，模型选项变更从下一个模型步骤开始生效。
 - **停稳后才完成。** V1 提示词结果、v2 终态与关闭响应等待所属工作和有序输出排空；v2 提示词接受不等待完成。
 
-决策历史记录在 [ACP 作为仅面向自动化的协议笔记](../../../.agents/notes/implemented/simplification/2026-07-23-acp-automation-only-protocol.zh.md) 与[多会话笔记](../../../.agents/notes/archived/feature/2026-06-14-acp-multi-session.md) 中。
-
 ### 源码地图
 
 | 文件 | 职责 |
@@ -191,11 +189,9 @@ v2 提示词在其轮次将消息提交到对话后返回规范 Harness 用户 `
 <a id="further-exploration"></a>
 ## 进一步探索
 
-当包级约定不够用时阅读以下页面。它们从匹配的客户端逐步进入自动化约定背后的设计记录。
+当包级约定不够用时阅读以下页面：匹配的客户端与扩展作者的完整示例。
 
 - [dsh-subagent-acp](../../subagent/subagent-acp/README.zh.md)——spawn 并驱动本服务器的进程外 ACP 客户端。
-- [ACP 作为仅面向自动化的协议](../../../.agents/notes/implemented/simplification/2026-07-23-acp-automation-only-protocol.zh.md)——自动化约定及其协议边界的决策记录。
-- [在单个连接上多路复用并发 ACP 会话](../../../.agents/notes/archived/feature/2026-06-14-acp-multi-session.md)——按会话隔离、归属与清理决策。
 - [扩展实操手册](../../../docs/cookbook/extension-cookbook.zh.md)——本包作为扩展作者的仅自动化完整示例。
 
 -----
