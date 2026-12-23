@@ -18,7 +18,8 @@ import {
 import type { Agent, AgentHandle, AgentOptions, AgentStatus } from '@deepseek-ai/dsh-agent'
 import { installModelSelection } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, errorChain, type MessageId, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionEvent, type SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
+import { buildForkSeed, buildSessionHeader, SessionLogOffset, type Session, type SessionEvent, type SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
+import type {} from '@deepseek-ai/dsh-session-data'
 import { AcpContentError, admitAcpPrompt } from './content.ts'
 import { turnEndToStopReason } from './codec.ts'
 import { mountAcpMcpServers } from './mcp.ts'
@@ -221,11 +222,15 @@ export class AcpSession {
   static async fork(ctx: Context, options: ForkAcpSessionOptions): Promise<AcpSession> {
     const boundary = options.sourceEvents.at(-1)?.seq
     const seed = boundary === undefined ? [] : buildForkSeed(options.sourceEvents, boundary)
-    const handle = await ctx.agents.create({
-      sessionId: options.sessionId,
-      seed,
-      inheritedEventCount: SessionLogOffset(options.sourceEvents.length),
-      meta: { cwd: options.cwd, isSeeded: true },
+    const data = await ctx.sessionData.create(
+      buildSessionHeader(options.sessionId, { cwd: options.cwd, isSeeded: true }),
+      {
+        seed,
+        inheritedEventCount: SessionLogOffset(options.sourceEvents.length),
+        signal: options.signal,
+      },
+    )
+    const handle = await ctx.agents.createFromData(data, {
       agentOptions: options.agentOptions,
       signal: options.signal,
       setup: agentCtx => composeAgent(agentCtx, options),

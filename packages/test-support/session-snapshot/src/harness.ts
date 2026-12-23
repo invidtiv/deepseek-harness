@@ -241,7 +241,7 @@ function generatedCwdPrefix(opts: Pick<RunOptions, 'workspaceParent' | 'cwdTextL
   if (opts.cwdTextLength === undefined) return join(parent, 'acp-snap-cwd-')
   // A resolved parent leaves the cwd one spelling. `mkdtemp` appends six
   // characters, and JSON quoting is part of the text a session records.
-  const prefix = join(realpathSync.native(parent), 'acp-snap-cwd-')
+  const prefix = join(realpathSync.native(parent), 'acp-snap-cwd-').replaceAll('\\', '/')
   const paddingLength = opts.cwdTextLength - JSON.stringify(`${prefix}XXXXXX`).length
   if (paddingLength < 0) {
     throw new Error(`snapshot-harness: the workspace parent leaves no room for a cwd text of ${opts.cwdTextLength} characters`)

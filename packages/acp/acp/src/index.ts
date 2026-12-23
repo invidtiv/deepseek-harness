@@ -76,7 +76,7 @@ const AGENT_VERSION = packageVersion()
 
 export const name = 'acp'
 /** Core services required by the standard automation controls. */
-export const inject = ['agents', 'llm', 'sessionPersistence', 'sessions', 'sessionProjections']
+export const inject = ['agents', 'llm', 'sessionData', 'sessionPersistence', 'sessions', 'sessionProjections']
 
 /** Preserve invalid-parameter detail in the SDK wire error message. */
 function invalidParams(detail: string): RequestError {

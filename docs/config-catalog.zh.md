@@ -16,7 +16,7 @@
 
 ## `@deepseek-ai/dsh-acp`
 
-- `inject`: `agents` · `llm` · `sessionPersistence` · `sessions` · `sessionProjections`
+- `inject`: `agents` · `llm` · `sessionData` · `sessionPersistence` · `sessions` · `sessionProjections`
 - `refs`: `v2` (`@agentclientprotocol/sdk/experimental/v2`)
 - `source`: [`packages/acp/acp/src/index.ts`](../packages/acp/acp/src/index.ts)
 
