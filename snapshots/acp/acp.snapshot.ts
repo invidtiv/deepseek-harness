@@ -28,6 +28,7 @@ const controllerCases: readonly {
   readonly hasModelTurn: boolean
   readonly comparesLog?: boolean
   readonly configPath?: string
+  readonly cwdTextLength?: number
 }[] = [
   { name: 'handshake', hasModelTurn: false },
   { name: 'goal-command', hasModelTurn: false },
@@ -43,6 +44,8 @@ const controllerCases: readonly {
     name: 'image-compaction',
     hasModelTurn: true,
     configPath: join(corpusDir, 'image-compaction', 'cordis.yml'),
+    // The compacted range holds the runtime-context message, so its token estimate follows the cwd text.
+    cwdTextLength: 192,
   },
 ] as const
 
@@ -72,6 +75,7 @@ const scenarios: Scenario[] = controllerCases.map((controller) => {
     ...(manifest.platform === 'posix' ? { posixOnly: true } : {}),
     ...(manifest.platform === 'pwsh' ? { pwshOnly: true } : {}),
     ...(controller.configPath === undefined ? {} : { configPath: controller.configPath }),
+    ...(controller.cwdTextLength === undefined ? {} : { cwdTextLength: controller.cwdTextLength }),
     ...manifest.permission === undefined && manifest.environment === undefined
       ? {}
       : {
