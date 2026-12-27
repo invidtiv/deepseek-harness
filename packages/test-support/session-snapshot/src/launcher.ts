@@ -206,6 +206,11 @@ export function launchAcpTestAgent(options: AcpTestLaunchOptions): LaunchedAcpTe
   }
   const requestPermission = options.requestPermission
     ?? (() => Promise.resolve({ outcome: { outcome: 'cancelled' as const } }))
+  const createElicitation: (
+    params: CreateElicitationRequest,
+    signal: AbortSignal,
+  ) => Promise<CreateElicitationResponse> = options.createElicitation
+    ?? (() => Promise.resolve({ action: 'cancel' }))
   const clientApp = createAcpClientApp({ name: 'deepseek-harness-acp-test-client' })
     .onNotification(methods.client.session.update, ({ params }) => {
       return trackClientCallback(() => {
@@ -232,7 +237,7 @@ export function launchAcpTestAgent(options: AcpTestLaunchOptions): LaunchedAcpTe
       trackClientCallback(() => requestPermission(params))
     ))
     .onRequest(methods.client.elicitation.create, ({ params, signal }) => (
-      trackClientCallback(() => options.createElicitation?.(params, signal) ?? Promise.resolve({ action: 'cancel' as const }))
+      trackClientCallback(() => createElicitation(params, signal))
     ))
   const connection = clientApp.connect(stream)
   const context = connection.agent
